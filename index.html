@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C Programming Language: Conceptual Topologies & Narratives</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- MathJax for LaTeX Mathematical Notation -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #0f172a 40%, #030712 100%);
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-active: rgba(255, 255, 255, 0.12);
+      --glass-card: rgba(15, 23, 42, 0.55);
+      --glass-shadow: 0 16px 40px 0 rgba(0, 0, 0, 0.45);
+      --glass-glow: 0 0 25px rgba(56, 189, 248, 0.15);
+      
+      --accent-cyan: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-violet: #c084fc;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-sub: #cbd5e1;
+      --code-bg: rgba(3, 7, 18, 0.75);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Background Glow Nodes */
+    .glow-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      animation: floatOrb 20s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 450px; height: 450px; background: #4338ca; top: -100px; left: -100px; }
+    .orb-2 { width: 550px; height: 550px; background: #7e22ce; bottom: -150px; right: -100px; animation-duration: 25s; }
+    .orb-3 { width: 350px; height: 350px; background: #0e7490; top: 40%; left: 65%; animation-duration: 18s; }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 60px) scale(1.1); }
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1100px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    /* Header Presentation */
+    header {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 2rem 2.5rem;
+      box-shadow: var(--glass-shadow);
+      text-align: center;
+    }
+
+    .header-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.35rem 1rem;
+      border-radius: 50px;
+      margin-bottom: 0.85rem;
+    }
+
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 0%, var(--accent-cyan) 50%, var(--accent-violet) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .header-desc {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 750px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Tab Navigation Matrix */
+    .tab-navigation {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 0.5rem;
+      box-shadow: var(--glass-shadow);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-navigation::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 1 1 0;
+      min-width: 130px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 0.85rem 0.6rem;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .tab-btn span.tab-num {
+      font-size: 0.68rem;
+      font-family: 'Fira Code', monospace;
+      color: var(--accent-indigo);
+      opacity: 0.8;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+      background: var(--glass-active);
+      border-color: var(--accent-cyan);
+      box-shadow: var(--glass-glow), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    }
+
+    .tab-btn.active span.tab-num {
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    /* Main Showcase Content Area */
+    .content-stage {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: var(--glass-shadow);
+      min-height: 520px;
+      position: relative;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 2rem;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .tab-pane.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Content Layout Split */
+    .pane-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 1.25rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .pane-title-group h2 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .pane-title-group .theme-tag {
+      font-size: 0.85rem;
+      color: var(--accent-cyan);
+      font-weight: 500;
+      margin-top: 0.2rem;
+    }
+
+    .academic-pill {
+      font-size: 0.75rem;
+      font-family: 'Fira Code', monospace;
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      background: rgba(129, 140, 248, 0.12);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      color: var(--accent-indigo);
+    }
+
+    /* Grid for Narrative vs Academic Analysis */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 900px) {
+      .concept-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Section Cards */
+    .section-card {
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 1.75rem;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .section-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .section-card.narrative-card h3 { color: var(--accent-amber); }
+    .section-card.academic-card h3 { color: var(--accent-cyan); }
+
+    .story-body {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: var(--text-sub);
+      font-style: normal;
+    }
+
+    .story-body p + p {
+      margin-top: 0.85rem;
+    }
+
+    .academic-body {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-sub);
+    }
+
+    .academic-body p + p {
+      margin-top: 0.75rem;
+    }
+
+    /* Mathematical Notation Block */
+    .math-callout {
+      background: rgba(30, 27, 75, 0.4);
+      border-left: 3px solid var(--accent-violet);
+      padding: 0.85rem 1.1rem;
+      border-radius: 0 10px 10px 0;
+      margin: 0.85rem 0;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+
+    /* Code Snippets */
+    .code-box {
+      background: var(--code-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 1rem;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.82rem;
+      color: #e0e7ff;
+      overflow-x: auto;
+      margin-top: 0.5rem;
+      line-height: 1.5;
+    }
+
+    .code-keyword { color: #f472b6; }
+    .code-type { color: #38bdf8; }
+    .code-comment { color: #64748b; font-style: italic; }
+    .code-func { color: #a78bfa; }
+    .code-str { color: #34d399; }
+
+    /* Highlights & Takeaways */
+    .takeaway-bar {
+      background: rgba(56, 189, 248, 0.07);
+      border: 1px dashed rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      font-size: 0.88rem;
+      color: #bae6fd;
+    }
+
+    .takeaway-icon {
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      width: 100%;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+  <div class="glow-orb orb-3"></div>
+
+  <div class="app-container">
+    <header>
+      <div class="header-badge">Fundamentals of Computer Programming</div>
+      <h1>Understand C Programming through stories</h1>
+      <p class="header-desc">
+        Designed by Prof. Rahul M. Samant
+      </p>
+    </header>
+
+    <!-- 7 Navigation Tabs -->
+    <nav class="tab-navigation" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true" onclick="selectTab(0)">
+        <span class="tab-num">01. MEM</span>
+        Data Types
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="selectTab(1)">
+        <span class="tab-num">02. ALU</span>
+        Operators
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="selectTab(2)">
+        <span class="tab-num">03. PATH</span>
+        Control Flow
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="selectTab(3)">
+        <span class="tab-num">04. ITER</span>
+        Loops
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="selectTab(4)">
+        <span class="tab-num">05. LAYOUT</span>
+        Structs & Unions
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="selectTab(5)">
+        <span class="tab-num">06. PERSIST</span>
+        File Handling
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="selectTab(6)">
+        <span class="tab-num">07. HEAP</span>
+        Memory Mgmt
+      </button>
+    </nav>
+
+    <!-- Content Stage with 7 Tab Panes -->
+    <main class="content-stage">
+      
+      <!-- TAB 1: Data Types -->
+      <section class="tab-pane active" role="tabpanel">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2>Data Types: The Architecture of Digital Cargo</h2>
+            <div class="theme-tag">Analogy: The Standardized Orbital Container Port</div>
+          </div>
+          <div class="academic-pill">Memory Alignment & Sign Interpretation</div>
+        </div>
+
+        <div class="concept-grid">
+          <article class="section-card narrative-card">
+            <h3><span>🚀</span> The Narrative Analogy</h3>
+            <div class="story-body">
+              <p>
+                Imagine an interstellar freight depot. To optimize propulsion and payload cranes, cargo isn't dumped raw into cargo bays—it is loaded into standardized, laser-measured containers.
+              </p>
+              <p>
+                A standard crate holds small telemetry markers (<code>char</code>, 1 byte). Medium crates hold pressurized batteries (<code>int</code>, 4 bytes). Ultra-dense gravitational cores require double-wide magnetic bays (<code>double</code>, 8 bytes).
+              </p>
+              <p>
+                One day, an inexperienced docking officer attempted to store a 340-kilogram payload inside an 8-bit unsigned container rated only for $255\text{ kg}$. The container overflowed, the sensor wrapped around to $84\text{ kg}$, and the ship launch trajectory drifted off target. In C, memory is not elastic; it is a rigid physical array of silicon cells.
+              </p>
+            </div>
+          </article>
+
+          <article class="section-card academic-card">
+            <h3><span>📐</span> Academic & Hardware Interpretation</h3>
+            <div class="academic-body">
+              <p>
+                In C, a <strong>Data Type</strong> defines two attributes: the cardinality of byte allocation ($N$) and the binary decoding protocol (IEEE 754 for floats, Two's Complement for signed integers).
+              </p>
+              <div class="math-callout">
+                For an $n$-bit signed integer, the representable domain is:
+                $$\mathcal{D} = \left[ -2^{n-1}, \; 2^{n-1} - 1 \right]$$
+              </div>
+              <p>
+                <strong>Critical Engineering Insight:</strong> When an arithmetic calculation exceeds $2^{n-1}-1$ on signed integers, it incurs <em>Undefined Behavior</em>. On unsigned integers, it executes modulo arithmetic governed by:
+                $$\text{Result} = X \pmod{2^n}$$
+              </p>
+              <div class="code-box">
+<span class="code-type">uint8_t</span> port_sensor = <span class="code-str">255</span>;
+port_sensor += <span class="code-str">1</span>; <span class="code-comment">// Arithmetic overflow wraps to 0</span>
+<span class="code-type">int32_t</span> memory_offset = -<span class="code-str">42</span>; <span class="code-comment">// Evaluated via Two's Complement</span></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="takeaway-bar">
+          <span class="takeaway-icon">💡</span>
+          <span><strong>Pedagogical Milestone:</strong> Data types are compiler instructions specifying bit-width address offsets and register ALU decoding modes.</span>
+        </div>
+      </section>
+
+      <!-- TAB 2: Operators -->
+      <section class="tab-pane" role="tabpanel">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2>Operators: The Precision Gatekeepers</h2>
+            <div class="theme-tag">Analogy: The High-Security Vault Airlock</div>
+          </div>
+          <div class="academic-pill">Evaluation Order, Short-Circuiting & Precedence</div>
+        </div>
+
+        <div class="concept-grid">
+          <article class="section-card narrative-card">
+            <h3><span>🔐</span> The Narrative Analogy</h3>
+            <div class="story-body">
+              <p>
+                A high-security biometric vault is protected by two sequential sensors: a retinal retina-check and a high-voltage dermal scanner. Because powering the dermal scanner consumes 10 megawatts, the automated security protocol states: <em>"Verify the retinal scan first. If it fails, power down the dermal scanner instantly."</em>
+              </p>
+              <p>
+                A junior technician rewired the circuit using bitwise assessment instead of logical branching. When an imposter arrived, the system evaluated both circuits simultaneously, wasting megavolt surges and causing a total electrical fault.
+              </p>
+              <p>
+                Logical operators are dynamic decisions made in real-time, whereas bitwise operators are brute-force bit transformations across the entire bus.
+              </p>
+            </div>
+          </article>
+
+          <article class="section-card academic-card">
+            <h3><span>📐</span> Academic & Hardware Interpretation</h3>
+            <div class="academic-body">
+              <p>
+                Operators govern transformation semantics and pipeline evaluation boundaries. A foundational concept is <strong>Short-Circuit Evaluation</strong> in Boolean expressions ($\land$, $\lor$).
+              </p>
+              <div class="math-callout">
+                $$\text{Given } P \land Q: \quad \text{If } \text{eval}(P) = 0 \implies \text{eval}(Q) \text{ is bypassed}$$
+              </div>
+              <p>
+                This evaluation strategy prevents invalid pointer dereferencing faults at the CPU level:
+              </p>
+              <div class="code-box">
+<span class="code-comment">// Safe: if ptr is NULL, (*ptr == 5) is never evaluated</span>
+<span class="code-keyword">if</span> (ptr != <span class="code-type">NULL</span> &amp;&amp; *ptr == <span class="code-str">5</span>) {
+    <span class="code-func">trigger_transaction</span>();
+}
+
+<span class="code-comment">// Unsafe: Bitwise &amp; forces evaluation of *ptr, risking SEGFAULT</span>
+<span class="code-keyword">if</span> ((ptr != <span class="code-type">NULL</span>) &amp; (*ptr == <span class="code-str">5</span>)) { ... }</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="takeaway-bar">
+          <span class="takeaway-icon">💡</span>
+          <span><strong>Pedagogical Milestone:</strong> Distinguish between algebraic value transformation, bit manipulation, and short-circuit control barriers.</span>
+        </div>
+      </section>
+
+      <!-- TAB 3: Control Flow -->
+      <section class="tab-pane" role="tabpanel">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2>Control Flow: The Dynamic Railway Switchyard</h2>
+            <div class="theme-tag">Analogy: The High-Speed Train Signal Dispatcher</div>
+          </div>
+          <div class="academic-pill">Branch Prediction & Jump Vector Tables</div>
+        </div>
+
+        <div class="concept-grid">
+          <article class="section-card narrative-card">
+            <h3><span>🚆</span> The Narrative Analogy</h3>
+            <div class="story-body">
+              <p>
+                Consider a high-speed railway terminal routing dozens of express trains every minute. When a train approaches, the dispatcher inspects its payload class. 
+              </p>
+              <p>
+                If the dispatcher uses a long cascade of individual manual track switches (an <code>if-else</code> ladder), the train decelerates at every check while the track mechanical levers shift.
+              </p>
+              <p>
+                To solve this, the railway installed a single multi-directional rotary turntable (a <code>switch-case</code> statement). The train enters the hub, references a direct switch index, and is immediately redirected to its specific destination in a single motion.
+              </p>
+            </div>
+          </article>
+
+          <article class="section-card academic-card">
+            <h3><span>📐</span> Academic & Hardware Interpretation</h3>
+            <div class="academic-body">
+              <p>
+                Control structures manipulate the CPU's Program Counter ($\text{PC}$). An <code>if-else</code> chain compiles into conditional branches:
+              </p>
+              <div class="math-callout">
+                $$\text{Time Complexity: } \mathcal{O}(n) \quad \text{(Sequential branch comparisons)}$$
+              </div>
+              <p>
+                Conversely, dense <code>switch</code> constructs are transformed by optimizing compilers into a <strong>Jump Table</strong> (an array of memory pointers):
+              </p>
+              <div class="math-callout">
+                $$\text{Time Complexity: } \mathcal{O}(1) \quad \text{Address} = \text{Base} + (\text{Index} \times \text{WordSize})$$
+              </div>
+              <div class="code-box">
+<span class="code-keyword">switch</span>(packet_opcode) {
+    <span class="code-keyword">case</span> <span class="code-str">0x01</span>: <span class="code-func">process_ack</span>(); <span class="code-keyword">break</span>;
+    <span class="code-keyword">case</span> <span class="code-str">0x02</span>: <span class="code-func">process_syn</span>(); <span class="code-keyword">break</span>;
+    <span class="code-keyword">default</span>:   <span class="code-func">drop_packet</span>(); <span class="code-keyword">break</span>;
+}</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="takeaway-bar">
+          <span class="takeaway-icon">💡</span>
+          <span><strong>Pedagogical Milestone:</strong> Conditional structures translate directly into assembly branch instructions and hardware jump vectors.</span>
+        </div>
+      </section>
+
+      <!-- TAB 4: Loops -->
+      <section class="tab-pane" role="tabpanel">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2>Loops: The Automated Industrial Assembly Line</h2>
+            <div class="theme-tag">Analogy: The Robotic Silicon Wafer Polisher</div>
+          </div>
+          <div class="academic-pill">Loop Invariants, Convergence & Instruction Cache</div>
+        </div>
+
+        <div class="concept-grid">
+          <article class="section-card narrative-card">
+            <h3><span>⚙️</span> The Narrative Analogy</h3>
+            <div class="story-body">
+              <p>
+                In a semiconductor fabrication laboratory, a robotic arm is tasked with polishing silicon wafers until their surface roughness drops below $0.5\text{ nm}$.
+              </p>
+              <p>
+                If the engineer programs an entry-controlled loop (<code>while</code>), the arm verifies the laser calibration before starting. If the wafer is already defective, it never touches the surface.
+              </p>
+              <p>
+                However, for thermal annealing, a technician used a post-test loop (<code>do-while</code>), ensuring the heating element activates at least once to test filament resistance. One morning, the counter variable was not decremented, causing the robotic arm to loop endlessly until thermal safety circuits tripped.
+              </p>
+            </div>
+          </article>
+
+          <article class="section-card academic-card">
+            <h3><span>📐</span> Academic & Hardware Interpretation</h3>
+            <div class="academic-body">
+              <p>
+                Every loop is characterized by a <strong>Loop Invariant</strong>: a logical condition that holds true before and after each iteration.
+              </p>
+              <div class="math-callout">
+                $$\text{Pre-condition } (\mathcal{P}) \implies \{\text{Loop Body}\} \implies \text{Post-condition } (\mathcal{Q})$$
+                $$\text{Termination Condition: } \exists k \in \mathbb{N} \text{ such that } \text{Guard}(k) = \text{False}$$
+              </div>
+              <p>
+                Modern compilers optimize loops via <em>Loop Unrolling</em> to minimize branch mispredictions and maximize CPU instruction pipeline throughput.
+              </p>
+              <div class="code-box">
+<span class="code-comment">// Pre-tested loop with strict induction variable monotonic step</span>
+<span class="code-keyword">for</span> (<span class="code-type">size_t</span> idx = <span class="code-str">0</span>; idx &lt; WAFER_LIMIT; ++idx) {
+    <span class="code-func">polish_surface</span>(wafer_batch[idx]);
+}</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="takeaway-bar">
+          <span class="takeaway-icon">💡</span>
+          <span><strong>Pedagogical Milestone:</strong> A correct loop requires a verified loop invariant, monotonic progress, and an unambiguous termination state.</span>
+        </div>
+      </section>
+
+      <!-- TAB 5: Structures & Unions -->
+      <section class="tab-pane" role="tabpanel">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2>Structures & Unions: Architectural Memory Blueprints</h2>
+            <div class="theme-tag">Analogy: The Apartment Complex vs. The Convertible Stage</div>
+          </div>
+          <div class="academic-pill">Structure Padding, Member Alignment & Memory Overlay</div>
+        </div>
+
+        <div class="concept-grid">
+          <article class="section-card narrative-card">
+            <h3><span>🏢</span> The Narrative Analogy</h3>
+            <div class="story-body">
+              <p>
+                Imagine two structural architects. Architect Alice designs a residential suite (a <code>struct</code>): it contains a dedicated kitchen, a private bedroom, and an independent bathroom. Every resident has their own isolated room; all rooms exist simultaneously side by side.
+              </p>
+              <p>
+                Architect Bob designs an experimental modular auditorium (a <code>union</code>). By day, it functions as a lecture hall. By night, the seats retract into the floor, converting the exact same footprint into a concert stage.
+              </p>
+              <p>
+                Bob's auditorium consumes only the footprint of its largest configuration. However, you cannot hold a lecture and a concert simultaneously—allocating one reuses and overwrites the shared physical space.
+              </p>
+            </div>
+          </article>
+
+          <article class="section-card academic-card">
+            <h3><span>📐</span> Academic & Hardware Interpretation</h3>
+            <div class="academic-body">
+              <p>
+                <strong>Structures:</strong> Total size is the sum of member sizes plus memory padding bytes added by the compiler to align fields with hardware word boundaries:
+              </p>
+              <div class="math-callout">
+                $$\text{Size}(\text{struct}) \ge \sum_{i=1}^m \text{Size}(m_i), \quad \text{Size}(\text{union}) = \max_{1 \le i \le k} \left(\text{Size}(u_i)\right)$$
+              </div>
+              <div class="code-box">
+<span class="code-keyword">struct</span> SensorTelemetry {
+    <span class="code-type">char</span>  node_id;    <span class="code-comment">// 1 byte + 3 padding bytes</span>
+    <span class="code-type">int</span>   reading;    <span class="code-comment">// 4 bytes</span>
+}; <span class="code-comment">// Total footprint = 8 bytes</span>
+
+<span class="code-keyword">union</span> RegisterOverlay {
+    <span class="code-type">uint32_t</span> full_word; <span class="code-comment">// 4 bytes</span>
+    <span class="code-type">uint8_t</span>  byte_lanes[<span class="code-str">4</span>];
+}; <span class="code-comment">// Total footprint = 4 bytes (Shared memory location)</span></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="takeaway-bar">
+          <span class="takeaway-icon">💡</span>
+          <span><strong>Pedagogical Milestone:</strong> Structs arrange heterogeneous fields sequentially in memory; Unions map multiple fields to the exact same base address.</span>
+        </div>
+      </section>
+
+      <!-- TAB 6: File Handling -->
+      <section class="tab-pane" role="tabpanel">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2>File Handling: The Persistent Archival Bridge</h2>
+            <div class="theme-tag">Analogy: The Deep-Space Planetary Scribe</div>
+          </div>
+          <div class="academic-pill">Stream Buffering, Descriptors & I/O Synchronization</div>
+        </div>
+
+        <div class="concept-grid">
+          <article class="section-card narrative-card">
+            <h3><span>📜</span> The Narrative Analogy</h3>
+            <div class="story-body">
+              <p>
+                A researcher on an isolated Martian research outpost records daily atmospheric radiation data. Her workstation memory (RAM) clears entirely whenever the solar array resets during the night.
+              </p>
+              <p>
+                To preserve her observations, she transmits her data through an archival pneumatic printer (<code>FILE* stream</code>) that engraves measurements onto titanium plates.
+              </p>
+              <p>
+                One afternoon, she wrote several critical discoveries to the local buffer, but forgot to seal and finalize the stream (<code>fclose()</code>). When the power reset that evening, the unsaved data sitting in the output buffer was lost. Only properly flushed streams persist permanently on physical storage media.
+              </p>
+            </div>
+          </article>
+
+          <article class="section-card academic-card">
+            <h3><span>📐</span> Academic & Hardware Interpretation</h3>
+            <div class="academic-body">
+              <p>
+                In C, files are not accessed as raw disk blocks, but through an abstracted <strong>Stream Interface</strong> backed by the <code>FILE</code> structure, which manages an internal cache buffer to reduce expensive OS system calls (e.g., <code>read()</code> and <code>write()</code>).
+              </p>
+              <div class="math-callout">
+                $$\text{RAM Buffer } \xrightarrow{\text{fflush()} \; / \; \text{fclose()}} \text{VFS (Kernel)} \xrightarrow{\text{DMA}} \text{Non-Volatile Storage}$$
+              </div>
+              <div class="code-box">
+<span class="code-type">FILE</span> *archive = <span class="code-func">fopen</span>(<span class="code-str">"telemetry.log"</span>, <span class="code-str">"a"</span>);
+<span class="code-keyword">if</span> (archive == <span class="code-type">NULL</span>) {
+    <span class="code-func">perror</span>(<span class="code-str">"Mount failure"</span>);
+    <span class="code-keyword">return</span> -<span class="code-str">1</span>;
+}
+<span class="code-func">fprintf</span>(archive, <span class="code-str">"STATUS_OK: %d\n"</span>, sensor_val);
+<span class="code-func">fclose</span>(archive); <span class="code-comment">// Flushes internal buffer and releases the OS file descriptor</span></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="takeaway-bar">
+          <span class="takeaway-icon">💡</span>
+          <span><strong>Pedagogical Milestone:</strong> A file stream is a buffered pipeline between volatile user space and persistent operating system block devices.</span>
+        </div>
+      </section>
+
+      <!-- TAB 7: Dynamic Memory Management -->
+      <section class="tab-pane" role="tabpanel">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2>Memory Management: The Real Estate of the Heap</h2>
+            <div class="theme-tag">Analogy: The Dynamic Hotel Leaseholder</div>
+          </div>
+          <div class="academic-pill">Virtual Memory, Heap Allocations & Dangling References</div>
+        </div>
+
+        <div class="concept-grid">
+          <article class="section-card narrative-card">
+            <h3><span>🏗️</span> The Narrative Analogy</h3>
+            <div class="story-body">
+              <p>
+                Imagine a luxury commercial hotel. The Stack is like reserving a conference room for a 30-minute meeting: the moment the meeting ends, the staff clears the room automatically.
+              </p>
+              <p>
+                The Heap is like leasing an office suite (<code>malloc()</code>). The leasing desk hands you a key card (a pointer address). The room is yours indefinitely until you physically walk to the desk and check out (<code>free()</code>).
+              </p>
+              <p>
+                A careless tenant kept their key card after returning the room and attempted to access it later (a <em>Dangling Pointer</em>), walking in on a different tenant's meeting. Another guest leased 50 rooms, lost all their key cards, and never returned them—causing the hotel to run out of usable real estate (a <em>Memory Leak</em>).
+              </p>
+            </div>
+          </article>
+
+          <article class="section-card academic-card">
+            <h3><span>📐</span> Academic & Hardware Interpretation</h3>
+            <div class="academic-body">
+              <p>
+                Heap management operates through the runtime allocator (e.g., <code>brk</code>, <code>sbrk</code>, or <code>mmap</code> system calls). Dynamic memory does not possess scope-bound lifecycles.
+              </p>
+              <div class="math-callout">
+                $$\text{Lifecycle}(\text{Stack}) = \text{Scope}(\text{Activation Record})$$
+                $$\text{Lifecycle}(\text{Heap}) = \Delta t \left( \text{malloc}(N) \to \text{free}(ptr) \right)$$
+              </div>
+              <div class="code-box">
+<span class="code-type">int</span> *buffer = (<span class="code-type">int</span>*)<span class="code-func">malloc</span>(<span class="code-str">100</span> * <span class="code-keyword">sizeof</span>(<span class="code-type">int</span>));
+<span class="code-keyword">if</span> (!buffer) <span class="code-keyword">return</span> -<span class="code-str">1</span>; <span class="code-comment">// Allocation failure guard</span>
+
+<span class="code-comment">// ... Perform operations ...</span>
+
+<span class="code-func">free</span>(buffer);        <span class="code-comment">// Release memory back to runtime heap</span>
+buffer = <span class="code-type">NULL</span>;       <span class="code-comment">// Invalidate pointer to prevent dangling reference bugs</span></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="takeaway-bar">
+          <span class="takeaway-icon">💡</span>
+          <span><strong>Pedagogical Milestone:</strong> Stack memory allocations are automated; Heap allocations grant runtime flexibility but require explicit deallocation lifecycles.</span>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      Designed by Prof. Rahul M. Samant
+    </footer>
+  </div>
+
+  <script>
+    function selectTab(index) {
+      const buttons = document.querySelectorAll('.tab-btn');
+      const panes = document.querySelectorAll('.tab-pane');
+
+      buttons.forEach((btn, i) => {
+        const isActive = (i === index);
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+
+      panes.forEach((pane, i) => {
+        if (i === index) {
+          pane.classList.add('active');
+          // Re-render MathJax formulas if available
+          if (window.MathJax && window.MathJax.typesetPromise) {
+            window.MathJax.typesetPromise([pane]).catch(err => console.error(err));
+          }
+        } else {
+          pane.classList.remove('active');
+        }
+      });
+    }
+
+    // Keyboard Arrow Navigation for Tabs
+    document.addEventListener('keydown', (e) => {
+      const buttons = Array.from(document.querySelectorAll('.tab-btn'));
+      const activeIdx = buttons.findIndex(btn => btn.classList.contains('active'));
+      
+      if (e.key === 'ArrowRight') {
+        const nextIdx = (activeIdx + 1) % buttons.length;
+        selectTab(nextIdx);
+        buttons[nextIdx].focus();
+      } else if (e.key === 'ArrowLeft') {
+        const prevIdx = (activeIdx - 1 + buttons.length) % buttons.length;
+        selectTab(prevIdx);
+        buttons[prevIdx].focus();
+      }
+    });
+  </script>
+</body>
+</html>
